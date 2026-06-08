@@ -85,10 +85,14 @@ function savePrefs() {
    ЗАГРУЗКА СУБТИТРОВ С YOUTUBE (через CORS-прокси)
    ============================================================ */
 
-// Несколько прокси на случай если один лежит.
+// Собственный Cloudflare Worker (best-effort) + публичные прокси на подстраховку.
+// Внимание: Google часто блокирует IP дата-центров, поэтому авто-загрузка
+// субтитров может не сработать — тогда приложение предложит загрузить файл.
+const WORKER_PROXY = 'https://subs-proxy.bondiwest.workers.dev';
 const PROXIES = [
+  (u) => `${WORKER_PROXY}/?url=${encodeURIComponent(u)}`,
   (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-  (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+  (u) => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`,
 ];
 
 async function fetchViaProxy(targetUrl) {
@@ -442,16 +446,21 @@ async function openVideo(url) {
   $('status').textContent = 'загрузка видео…';
   createPlayer(id);
 
-  // параллельно тянем субтитры
+  // ссылка на сервис субтитров для этого видео (помощник на шаге 1)
+  const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+  $('srt-service').href = `https://downsub.com/?url=${encodeURIComponent(watchUrl)}`;
+
+  // best-effort авто-загрузка (часто блокируется Google — это норма)
   $('status').textContent = 'ищу субтитры…';
   try {
     const cues = await fetchYouTubeCaptions(id, state.srcLang);
     state.cues = cues;
     $('status').textContent = `${cues.length} реплик`;
     renderSubs();
+    toast('Субтитры загружены автоматически 🎉');
   } catch (e) {
     console.warn('caption fetch failed:', e);
-    $('status').textContent = 'нет субтитров';
+    $('status').textContent = 'нужны субтитры →';
     openSheet('srt-sheet');
   }
 }

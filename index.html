@@ -89,13 +89,18 @@
   <!-- ПОДЛОЖКА: ручная загрузка субтитров -->
   <div id="srt-sheet" class="sheet" hidden>
     <div class="sheet-card">
-      <h3>Субтитры не загрузились автоматически</h3>
-      <p>YouTube не отдал субтитры через браузер. Загрузи файл <b>.srt</b> или <b>.vtt</b> вручную — и всё заработает.</p>
+      <h3>Загрузим субтитры 📝</h3>
+      <p>Авто-загрузку с YouTube блокирует сам Google, поэтому возьмём субтитры в 2 шага (один раз на видео):</p>
+      <ol class="steps">
+        <li><b>Шаг 1.</b> Нажми кнопку ниже — откроется сервис субтитров уже с твоим видео. Скачай файл <b>SRT</b> (или VTT).</li>
+        <li><b>Шаг 2.</b> Вернись сюда и нажми «Выбрать файл» — выбери скачанный файл.</li>
+      </ol>
+      <a id="srt-service" class="btn-primary" target="_blank" rel="noopener">① Скачать субтитры для этого видео ↗</a>
       <label class="file-btn">
-        Выбрать файл субтитров
+        ② Выбрать скачанный файл
         <input id="srt-file" type="file" accept=".srt,.vtt,.txt" hidden />
       </label>
-      <button id="srt-retry" class="btn-ghost">Попробовать автозагрузку ещё раз</button>
+      <button id="srt-retry" class="btn-ghost">↻ Попробовать авто-загрузку</button>
       <button id="srt-close" class="btn-ghost">Смотреть без субтитров</button>
     </div>
   </div>
