@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0c10" />
+  <title>Subs — учим язык по видео</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ЭКРАН 1: ввод ссылки -->
+  <section id="home" class="screen active">
+    <div class="home-inner">
+      <h1 class="logo">🎬 Subs</h1>
+      <p class="tagline">Вставь ссылку на YouTube — смотри видео с субтитрами, переводи слова в тап, добавляй в Anki.</p>
+
+      <form id="url-form" class="url-form">
+        <input
+          id="url-input"
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="https://youtu.be/..."
+          required
+        />
+        <button type="submit" class="btn-primary">Открыть</button>
+      </form>
+
+      <details class="lang-row">
+        <summary>Языки и настройки</summary>
+        <label class="field">
+          Язык субтитров (видео)
+          <input id="src-lang" type="text" value="en" placeholder="en" />
+        </label>
+        <label class="field">
+          Перевод на
+          <input id="dst-lang" type="text" value="ru" placeholder="ru" />
+        </label>
+        <label class="field">
+          Колода Anki
+          <input id="anki-deck" type="text" value="Default" />
+        </label>
+      </details>
+
+      <p class="hint">Совет: на айфоне нажми «Поделиться → На экран Домой», чтобы открывать как приложение.</p>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 2: плеер -->
+  <section id="player-screen" class="screen">
+    <header class="topbar">
+      <button id="back-btn" class="icon-btn" aria-label="Назад">‹</button>
+      <span id="status" class="status">загрузка…</span>
+      <button id="anki-list-btn" class="icon-btn" aria-label="Слова">🗂️<span id="anki-count" class="badge" hidden>0</span></button>
+    </header>
+
+    <div id="video-wrap" class="video-wrap">
+      <div id="player"></div>
+    </div>
+
+    <!-- зона субтитров -->
+    <div id="subs-area" class="subs-area">
+      <p id="subs-prev" class="sub-line sub-side"></p>
+      <p id="subs-current" class="sub-line sub-current">…</p>
+      <p id="subs-next" class="sub-line sub-side"></p>
+    </div>
+
+    <!-- панель управления -->
+    <nav class="controls">
+      <button id="btn-prev" class="ctrl" aria-label="Предыдущая фраза">
+        <span class="ctrl-ic">▲</span><span class="ctrl-lbl">фраза</span>
+      </button>
+      <button id="btn-repeat" class="ctrl ctrl-accent" aria-label="Повторить">
+        <span class="ctrl-ic">↻</span><span class="ctrl-lbl">repeat</span>
+      </button>
+      <button id="btn-next" class="ctrl" aria-label="Следующая фраза">
+        <span class="ctrl-ic">▼</span><span class="ctrl-lbl">фраза</span>
+      </button>
+      <button id="btn-toggle" class="ctrl" aria-label="Скрыть субтитры">
+        <span class="ctrl-ic">👁</span><span class="ctrl-lbl">субтитры</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ПОДЛОЖКА: ручная загрузка субтитров -->
+  <div id="srt-sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <h3>Субтитры не загрузились автоматически</h3>
+      <p>YouTube не отдал субтитры через браузер. Загрузи файл <b>.srt</b> или <b>.vtt</b> вручную — и всё заработает.</p>
+      <label class="file-btn">
+        Выбрать файл субтитров
+        <input id="srt-file" type="file" accept=".srt,.vtt,.txt" hidden />
+      </label>
+      <button id="srt-retry" class="btn-ghost">Попробовать автозагрузку ещё раз</button>
+      <button id="srt-close" class="btn-ghost">Смотреть без субтитров</button>
+    </div>
+  </div>
+
+  <!-- ПОДЛОЖКА: перевод слова -->
+  <div id="word-sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <div class="word-head">
+        <h3 id="word-original">—</h3>
+        <button id="word-close" class="icon-btn">✕</button>
+      </div>
+      <p id="word-translation" class="word-translation">…</p>
+      <div class="word-actions">
+        <button id="word-anki" class="btn-primary">＋ В Anki</button>
+        <button id="word-save" class="btn-ghost">＋ В список</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОДЛОЖКА: список слов / экспорт -->
+  <div id="list-sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <div class="word-head">
+        <h3>Сохранённые слова</h3>
+        <button id="list-close" class="icon-btn">✕</button>
+      </div>
+      <ul id="word-list" class="word-list"></ul>
+      <div class="word-actions">
+        <button id="export-csv" class="btn-primary">Экспорт CSV</button>
+        <button id="clear-list" class="btn-ghost">Очистить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="app.js"></script>
+</body>
+</html>
